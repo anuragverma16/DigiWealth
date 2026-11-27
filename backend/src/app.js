@@ -66,12 +66,24 @@ app.use(morgan('combined'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health check endpoint
+// Health check endpoint (also reports whether MongoDB is connected)
 app.get('/health', (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
   res.status(200).json({
     status: 'OK',
     message: 'Digi Wealth API is running',
+    database: databaseConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString()
+  });
+});
+
+// If MongoDB is not connected, answer API calls right away with 503 instead of
+// letting each request hang until Mongoose's 60-second buffer timeout.
+app.use('/api', (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  return res.status(503).json({
+    success: false,
+    message: 'Database not connected. Check DATABASE_URL and the MongoDB Atlas network access list.'
   });
 });
 
