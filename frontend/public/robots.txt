@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password/
+Disallow: /my-courses
+Disallow: /checkout
+Disallow: /thank-you
+
+Sitemap: https://digiwealthhq.com/sitemap.xml

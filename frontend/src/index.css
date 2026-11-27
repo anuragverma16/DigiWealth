@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+
+    /* NEW GLOBAL BACKGROUND */
+    background-color: #065b63; /* dark teal */
+    color: #ffffff; /* white text */
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Scales every rem-based size (text, spacing, widths) across the whole site */
+    font-size: 14px;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    html {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer utilities {
+  /* Replaced BLUE glow with TEAL glow */
+  .glow-blue {
+    box-shadow: 0 0 20px rgba(20, 245, 208, 0.6); /* bright aqua glow */
+  }
+
+  /* Replaced cyan glow with LIME GREEN glow */
+  .glow-cyan {
+    box-shadow: 0 0 20px rgba(123, 255, 83, 0.6); /* lime glow */
+  }
+
+  /* Green text glow instead of blue */
+  .text-glow {
+    text-shadow: 0 0 10px rgba(31, 226, 161, 0.9);
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.6s ease-out;
+  }
+
+  .animate-slide-down {
+    animation: slideDown 0.6s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.4s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Pulse glow updated to AQUA instead of blue */
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 20px rgba(20, 245, 208, 0.4);
+    }
+    50% {
+      box-shadow: 0 0 40px rgba(20, 245, 208, 0.8);
+    }
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+}
+
+/* Updated Scrollbar to MATCH GREEN GRADIENT theme */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #033f44; /* dark teal */
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #1fe2a1 0%, #7bff53 100%);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #24f5b8 0%, #8bff66 100%);
+}
+
+/* Line clamp same */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

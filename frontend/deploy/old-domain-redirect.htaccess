@@ -1,0 +1,11 @@
+# ---------------------------------------------------------------
+# Upload this as .htaccess in the ROOT of the OLD site
+# (digicorewealthbuilders.com on Hostinger), replacing the old file.
+# Every old URL moves to the same path on digiwealthhq.com, with a
+# permanent (301) redirect. Query strings are kept by Apache.
+# ---------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?digicorewealthbuilders\.com$ [NC]
+  RewriteRule ^(.*)$ https://digiwealthhq.com/$1 [R=301,L]
+</IfModule>

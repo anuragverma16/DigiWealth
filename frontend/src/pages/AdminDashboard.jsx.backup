@@ -1,0 +1,1387 @@
+import { useState, useEffect } from 'react';
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
+import {
+  BarChart3,
+  Users,
+  BookOpen,
+  ShoppingCart,
+  DollarSign,
+  Settings,
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  EyeOff,
+  UserCheck,
+  UserX,
+  Tag,
+  Percent
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+
+function AdminDashboard() {
+  const { user, isAuthenticated, logout, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Show loading while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+      </div>
+    );
+  }
+
+  // Check if user is admin - redirect if not authenticated or not admin
+  if (!isAuthenticated || user?.role !== 'admin') {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+    } else {
+      navigate('/');
+    }
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white">
+      {/* Header */}
+      <header className="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-emerald-400">DigiCore Admin</h1>
+          <div className="flex items-center space-x-4">
+            <span className="text-gray-300">Welcome, {user?.firstName}</span>
+            <button
+              onClick={logout}
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <nav className="w-64 bg-gray-800 min-h-screen border-r border-gray-700">
+          <div className="p-6">
+            <ul className="space-y-2">
+              <li>
+                <Link
+                  to="/admin"
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                    location.pathname === '/admin'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-gray-300 hover:bg-gray-700'
+                  }`}
+                >
+                  <BarChart3 size={20} />
+                  <span>Dashboard</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/admin/users"
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                    location.pathname === '/admin/users'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-gray-300 hover:bg-gray-700'
+                  }`}
+                >
+                  <Users size={20} />
+                  <span>Users</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/admin/courses"
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                    location.pathname === '/admin/courses'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-gray-300 hover:bg-gray-700'
+                  }`}
+                >
+                  <BookOpen size={20} />
+                  <span>Courses</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/admin/orders"
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                    location.pathname === '/admin/orders'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-gray-300 hover:bg-gray-700'
+                  }`}
+                >
+                  <ShoppingCart size={20} />
+                  <span>Orders</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/admin/promocodes"
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                    location.pathname === '/admin/promocodes'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-gray-300 hover:bg-gray-700'
+                  }`}
+                >
+                  <Tag size={20} />
+                  <span>Promo Codes</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        {/* Main Content */}
+        <main className="flex-1 p-6">
+          <Routes>
+            <Route path="/" element={<DashboardHome />} />
+            <Route path="/users" element={<UsersManagement />} />
+            <Route path="/courses" element={<CoursesManagement />} />
+            <Route path="/orders" element={<OrdersManagement />} />
+            <Route path="/promocodes" element={<PromoCodesManagement />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// Dashboard Home Component
+function DashboardHome() {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboardStats();
+  }, []);
+
+  const fetchDashboardStats = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/admin/dashboard', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setStats(data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-3xl font-bold text-white">Dashboard Overview</h2>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
+          <div className="flex items-center">
+            <Users className="text-emerald-400" size={24} />
+            <div className="ml-4">
+              <p className="text-gray-400">Total Users</p>
+              <p className="text-2xl font-bold text-white">{stats?.stats.totalUsers || 0}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
+          <div className="flex items-center">
+            <BookOpen className="text-blue-400" size={24} />
+            <div className="ml-4">
+              <p className="text-gray-400">Total Courses</p>
+              <p className="text-2xl font-bold text-white">{stats?.stats.totalCourses || 0}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
+          <div className="flex items-center">
+            <ShoppingCart className="text-purple-400" size={24} />
+            <div className="ml-4">
+              <p className="text-gray-400">Total Orders</p>
+              <p className="text-2xl font-bold text-white">{stats?.stats.totalOrders || 0}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
+          <div className="flex items-center">
+            <DollarSign className="text-green-400" size={24} />
+            <div className="ml-4">
+              <p className="text-gray-400">Total Revenue</p>
+              <p className="text-2xl font-bold text-white">₹{stats?.stats.totalRevenue || 0}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Orders */}
+      <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+        <h3 className="text-xl font-bold text-white mb-4">Recent Orders</h3>
+        <div className="space-y-3">
+          {stats?.recentOrders?.map((order) => (
+            <div key={order._id} className="flex items-center justify-between p-3 bg-gray-700 rounded">
+              <div>
+                <p className="text-white font-medium">{order.user?.firstName} {order.user?.lastName}</p>
+                <p className="text-gray-400 text-sm">{order.course?.title}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-green-400 font-bold">₹{order.totalAmount}</p>
+                <p className="text-gray-400 text-sm">{new Date(order.createdAt).toLocaleDateString()}</p>
+              </div>
+            </div>
+          )) || (
+            <p className="text-gray-400">No recent orders</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Users Management Component
+function UsersManagement() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/admin/users', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setUsers(data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateUserStatus = async (userId, status) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`https://latest.digicorewealthbuilders.com/api/admin/users/${userId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        fetchUsers(); // Refresh the list
+      }
+    } catch (error) {
+      console.error('Error updating user status:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-3xl font-bold text-white">User Management</h2>
+
+      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-700">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Name</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Courses</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-700">
+              {users.map((user) => (
+                <tr key={user._id} className="hover:bg-gray-700">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-white">{user.firstName} {user.lastName}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{user.email}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{user.purchasedCourses?.length || 0} courses</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      user.role === 'admin' ? 'bg-purple-100 text-purple-800' :
+                      user.role === 'blocked' ? 'bg-red-100 text-red-800' :
+                      'bg-green-100 text-green-800'
+                    }`}>
+                      {user.role === 'admin' ? 'Admin' : user.role === 'blocked' ? 'Blocked' : 'Active'}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    {user.role !== 'admin' && (
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={() => updateUserStatus(user._id, user.role === 'blocked' ? 'active' : 'blocked')}
+                          className={`px-3 py-1 rounded text-xs ${
+                            user.role === 'blocked'
+                              ? 'bg-green-600 hover:bg-green-700 text-white'
+                              : 'bg-red-600 hover:bg-red-700 text-white'
+                          }`}
+                        >
+                          {user.role === 'blocked' ? 'Unblock' : 'Block'}
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Courses Management Component
+function CoursesManagement() {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    shortDescription: '',
+    instructor: '',
+    category: 'trading',
+    level: 'beginner',
+    price: '',
+    originalPrice: '',
+    duration: '',
+    totalLessons: '',
+    thumbnail: '',
+    status: 'draft'
+  });
+  const [saving, setSaving] = useState(false);
+  const [editingCourse, setEditingCourse] = useState(null);
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  const fetchCourses = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/admin/courses', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setCourses(data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching courses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleEditClick = (course) => {
+    setEditingCourse(course);
+    setFormData({
+      title: course.title || '',
+      description: course.description || '',
+      shortDescription: course.shortDescription || '',
+      instructor: course.instructor || '',
+      category: course.category || 'trading',
+      level: course.level || 'beginner',
+      price: course.price || '',
+      originalPrice: course.originalPrice || '',
+      duration: course.duration || '',
+      totalLessons: course.totalLessons || '',
+      thumbnail: course.thumbnail || '',
+      status: course.status || 'draft',
+    });
+    setShowCreateForm(true);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingCourse(null);
+    setShowCreateForm(false);
+    setFormData({
+      title: '',
+      description: '',
+      shortDescription: '',
+      instructor: '',
+      category: 'trading',
+      level: 'beginner',
+      price: '',
+      originalPrice: '',
+      duration: '',
+      totalLessons: '',
+      thumbnail: '',
+      status: 'draft'
+    });
+  };
+
+  const createCourse = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/admin/courses', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          ...formData,
+          price: parseFloat(formData.price),
+          originalPrice: parseFloat(formData.originalPrice),
+          totalLessons: parseInt(formData.totalLessons)
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setShowCreateForm(false);
+        setFormData({
+          title: '',
+          description: '',
+          shortDescription: '',
+          instructor: '',
+          category: 'trading',
+          level: 'beginner',
+          price: '',
+          originalPrice: '',
+          duration: '',
+          totalLessons: '',
+          thumbnail: '',
+          status: 'draft'
+        });
+        fetchCourses();
+      }
+    } catch (error) {
+      console.error('Error creating course:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateCourse = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`https://latest.digicorewealthbuilders.com/api/admin/courses/${editingCourse._id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            ...formData,
+            price: parseFloat(formData.price),
+            originalPrice: parseFloat(formData.originalPrice),
+            totalLessons: parseInt(formData.totalLessons),
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (data.success) {
+        setEditingCourse(null);
+        setShowCreateForm(false);
+        setFormData({
+          title: '',
+          description: '',
+          shortDescription: '',
+          instructor: '',
+          category: 'trading',
+          level: 'beginner',
+          price: '',
+          originalPrice: '',
+          duration: '',
+          totalLessons: '',
+          thumbnail: '',
+          status: 'draft'
+        });
+        fetchCourses();
+      } else {
+        console.error('Error updating course:', data.message);
+      }
+    } catch (error) {
+      console.error('Error updating course:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteCourse = async (courseId) => {
+    if (window.confirm('Are you sure you want to delete this course?')) {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`https://latest.digicorewealthbuilders.com/api/admin/courses/${courseId}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+        if (data.success) {
+          fetchCourses(); // Refresh the list
+        } else {
+          console.error('Error deleting course:', data.message);
+        }
+      } catch (error) {
+        console.error('Error deleting course:', error);
+      }
+    }
+  };
+
+  const toggleCoursePublish = async (courseId, published) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`https://latest.digicorewealthbuilders.com/api/admin/courses/${courseId}/publish`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ published })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        fetchCourses(); // Refresh the list
+      }
+    } catch (error) {
+      console.error('Error toggling course publish:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold text-white">Course Management</h2>
+        <button
+          onClick={editingCourse ? handleCancelEdit : () => setShowCreateForm(!showCreateForm)}
+          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors flex items-center space-x-2"
+        >
+          <Plus size={20} />
+          <span>{showCreateForm ? 'Cancel' : 'Add Course'}</span>
+        </button>
+      </div>
+
+      {showCreateForm && (
+        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+          <h3 className="text-xl font-bold text-white mb-4">{editingCourse ? 'Edit Course' : 'Create New Course'}</h3>
+          <form onSubmit={editingCourse ? updateCourse : createCourse} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Title</label>
+                <input
+                  type="text"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Instructor</label>
+                <input
+                  type="text"
+                  name="instructor"
+                  value={formData.instructor}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Price (₹)</label>
+                <input
+                  type="number"
+                  name="price"
+                  value={formData.price}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Original Price (₹)</label>
+                <input
+                  type="number"
+                  name="originalPrice"
+                  value={formData.originalPrice}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Duration</label>
+                <input
+                  type="text"
+                  name="duration"
+                  value={formData.duration}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Total Lessons</label>
+                <input
+                  type="number"
+                  name="totalLessons"
+                  value={formData.totalLessons}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Category</label>
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                >
+                  <option value="trading">Trading</option>
+                  <option value="analysis">Analysis</option>
+                  <option value="finance">Finance</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Level</label>
+                <select
+                  name="level"
+                  value={formData.level}
+                  onChange={handleInputChange}
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                >
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                  <option value="all-levels">All Levels</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Short Description</label>
+              <input
+                type="text"
+                name="shortDescription"
+                value={formData.shortDescription}
+                onChange={handleInputChange}
+                required
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Description</label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                required
+                rows="3"
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Thumbnail URL</label>
+              <input
+                type="url"
+                name="thumbnail"
+                value={formData.thumbnail}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+              />
+            </div>
+            <div className="flex space-x-4">
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded text-white"
+              >
+                {saving ? (editingCourse ? 'Updating...' : 'Creating...') : (editingCourse ? 'Update Course' : 'Create Course')}
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-700">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Title</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Price</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Students</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-700">
+              {courses.map((course) => (
+                <tr key={course._id} className="hover:bg-gray-700">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-white">{course.title}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">₹{course.price}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{course.totalStudents || 0}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      course.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {course.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => toggleCoursePublish(course._id, course.status !== 'published')}
+                        className={`px-3 py-1 rounded text-xs ${
+                          course.status === 'published'
+                            ? 'bg-yellow-600 hover:bg-yellow-700 text-white'
+                            : 'bg-green-600 hover:bg-green-700 text-white'
+                        }`}
+                      >
+                        {course.status === 'published' ? 'Unpublish' : 'Publish'}
+                      </button>
+                      <button
+                        onClick={() => handleEditClick(course)}
+                        className="px-3 py-1 rounded text-xs bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => deleteCourse(course._id)}
+                        className="px-3 py-1 rounded text-xs bg-red-600 hover:bg-red-700 text-white"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Orders Management Component
+function OrdersManagement() {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/admin/orders', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setOrders(data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-3xl font-bold text-white">Order Management</h2>
+
+      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-700">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Order ID</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Customer</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Course</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Amount</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-700">
+              {orders.map((order) => (
+                <tr key={order._id} className="hover:bg-gray-700">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-white">{order.orderId}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{order.user?.firstName} {order.user?.lastName}</div>
+                    <div className="text-xs text-gray-400">{order.user?.email}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{order.course?.title}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-white">₹{order.totalAmount}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      order.status === 'paid' ? 'bg-green-100 text-green-800' :
+                      order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                      order.status === 'failed' ? 'bg-red-100 text-red-800' :
+                      'bg-gray-100 text-gray-800'
+                    }`}>
+                      {order.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{new Date(order.createdAt).toLocaleDateString()}</div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Promo Codes Management Component
+function PromoCodesManagement() {
+  const [promoCodes, setPromoCodes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [formData, setFormData] = useState({
+    code: '',
+    description: '',
+    discountType: 'percentage',
+    discountValue: '',
+    maxDiscount: '',
+    minOrderValue: '',
+    expiryDate: '',
+    usageLimit: '',
+    applicableCourses: '',
+    applicableCategories: []
+  });
+  const [saving, setSaving] = useState(false);
+  const [editingPromoCode, setEditingPromoCode] = useState(null);
+
+  useEffect(() => {
+    fetchPromoCodes();
+  }, []);
+
+  const fetchPromoCodes = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/promocodes', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setPromoCodes(data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching promo codes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+  };
+
+  const handleCategoryChange = (category) => {
+    setFormData({
+      ...formData,
+      applicableCategories: formData.applicableCategories.includes(category)
+        ? formData.applicableCategories.filter(c => c !== category)
+        : [...formData.applicableCategories, category]
+    });
+  };
+
+  const handleEditClick = (promo) => {
+    setEditingPromoCode(promo);
+    setFormData({
+      code: promo.code || '',
+      description: promo.description || '',
+      discountType: promo.discountType || 'percentage',
+      discountValue: promo.discountValue || '',
+      maxDiscount: promo.maxDiscount || '',
+      minOrderValue: promo.minOrderValue || '',
+      expiryDate: promo.expiryDate ? new Date(promo.expiryDate).toISOString().slice(0, 16) : '',
+      usageLimit: promo.usageLimit || '',
+      applicableCourses: promo.applicableCourses[0]?._id || '',
+      applicableCategories: promo.applicableCategories || []
+    });
+    setShowCreateForm(true);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingPromoCode(null);
+    setShowCreateForm(false);
+    setFormData({
+      code: '',
+      description: '',
+      discountType: 'percentage',
+      discountValue: '',
+      maxDiscount: '',
+      minOrderValue: '',
+      expiryDate: '',
+      usageLimit: '',
+      applicableCourses: '',
+      applicableCategories: []
+    });
+  };
+
+  const createPromoCode = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('https://latest.digicorewealthbuilders.com/api/promocodes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          ...formData,
+          code: formData.code.toUpperCase(),
+          discountValue: parseFloat(formData.discountValue),
+          maxDiscount: formData.maxDiscount ? parseFloat(formData.maxDiscount) : undefined,
+          minOrderValue: formData.minOrderValue ? parseFloat(formData.minOrderValue) : 0,
+          usageLimit: formData.usageLimit ? parseInt(formData.usageLimit) : undefined,
+          applicableCourses: formData.applicableCourses ? [formData.applicableCourses] : []
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setShowCreateForm(false);
+        setFormData({
+          code: '',
+          description: '',
+          discountType: 'percentage',
+          discountValue: '',
+          maxDiscount: '',
+          minOrderValue: '',
+          expiryDate: '',
+          usageLimit: '',
+          applicableCourses: '',
+          applicableCategories: []
+        });
+        fetchPromoCodes();
+      }
+    } catch (error) {
+      console.error('Error creating promo code:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updatePromoCode = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`https://latest.digicorewealthbuilders.com/api/promocodes/${editingPromoCode._id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            ...formData,
+            code: formData.code.toUpperCase(),
+            discountValue: parseFloat(formData.discountValue),
+            maxDiscount: formData.maxDiscount ? parseFloat(formData.maxDiscount) : undefined,
+            minOrderValue: formData.minOrderValue ? parseFloat(formData.minOrderValue) : 0,
+            usageLimit: formData.usageLimit ? parseInt(formData.usageLimit) : undefined,
+            applicableCourses: formData.applicableCourses ? [formData.applicableCourses] : []
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (data.success) {
+        setEditingPromoCode(null);
+        setShowCreateForm(false);
+        setFormData({
+          code: '',
+          description: '',
+          discountType: 'percentage',
+          discountValue: '',
+          maxDiscount: '',
+          minOrderValue: '',
+          expiryDate: '',
+          usageLimit: '',
+          applicableCourses: '',
+          applicableCategories: []
+        });
+        fetchPromoCodes();
+      } else {
+        console.error('Error updating promo code:', data.message);
+      }
+    } catch (error) {
+      console.error('Error updating promo code:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deletePromoCode = async (promoCodeId) => {
+    if (window.confirm('Are you sure you want to delete this promo code?')) {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`https://latest.digicorewealthbuilders.com/api/promocodes/${promoCodeId}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+        if (data.success) {
+          fetchPromoCodes(); // Refresh the list
+        } else {
+          console.error('Error deleting promo code:', data.message);
+        }
+      } catch (error) {
+        console.error('Error deleting promo code:', error);
+      }
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold text-white">Promo Code Management</h2>
+        <button
+          onClick={editingPromoCode ? handleCancelEdit : () => setShowCreateForm(!showCreateForm)}
+          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors flex items-center space-x-2"
+        >
+          <Plus size={20} />
+          <span>{showCreateForm ? 'Cancel' : 'Add Promo Code'}</span>
+        </button>
+      </div>
+
+      {showCreateForm && (
+        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+          <h3 className="text-xl font-bold text-white mb-4">{editingPromoCode ? 'Edit Promo Code' : 'Create New Promo Code'}</h3>
+          <form onSubmit={editingPromoCode ? updatePromoCode : createPromoCode} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Code</label>
+                <input
+                  type="text"
+                  name="code"
+                  value={formData.code}
+                  onChange={handleInputChange}
+                  required
+                  placeholder="WELCOME20"
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Discount Type</label>
+                <select
+                  name="discountType"
+                  value={formData.discountType}
+                  onChange={handleInputChange}
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                >
+                  <option value="percentage">Percentage</option>
+                  <option value="flat">Flat Amount</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">
+                  Discount Value {formData.discountType === 'percentage' ? '(%)' : '(₹)'}
+                </label>
+                <input
+                  type="number"
+                  name="discountValue"
+                  value={formData.discountValue}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              {formData.discountType === 'percentage' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-1">Max Discount (₹)</label>
+                  <input
+                    type="number"
+                    name="maxDiscount"
+                    value={formData.maxDiscount}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Minimum Order Value (₹)</label>
+                <input
+                  type="number"
+                  name="minOrderValue"
+                  value={formData.minOrderValue}
+                  onChange={handleInputChange}
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Expiry Date</label>
+                <input
+                  type="datetime-local"
+                  name="expiryDate"
+                  value={formData.expiryDate}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Usage Limit</label>
+                <input
+                  type="number"
+                  name="usageLimit"
+                  value={formData.usageLimit}
+                  onChange={handleInputChange}
+                  placeholder="Leave empty for unlimited"
+                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Description</label>
+              <input
+                type="text"
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                required
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">Applicable Categories</label>
+              <div className="flex space-x-4">
+                {['trading', 'analysis', 'finance'].map((category) => (
+                  <label key={category} className="flex items-center">
+                    <input
+                      type="checkbox"
+                      checked={formData.applicableCategories.includes(category)}
+                      onChange={() => handleCategoryChange(category)}
+                      className="mr-2"
+                    />
+                    <span className="text-gray-300 capitalize">{category}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-gray-400 mt-1">Leave unchecked to apply to all categories</p>
+            </div>
+            <div className="flex space-x-4">
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded text-white"
+              >
+                {saving ? (editingPromoCode ? 'Updating...' : 'Creating...') : (editingPromoCode ? 'Update Promo Code' : 'Create Promo Code')}
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-700">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Code</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Description</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Type</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Value</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Used</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-700">
+              {promoCodes.map((promo) => (
+                <tr key={promo._id} className="hover:bg-gray-700">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-white">{promo.code}</div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="text-sm text-gray-300 max-w-xs truncate">{promo.description}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300 capitalize">{promo.discountType}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">
+                      {promo.discountType === 'percentage' ? `${promo.discountValue}%` : `₹${promo.discountValue}`}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-300">{promo.usedCount || 0}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      promo.isActive && !promo.isExpired ? 'bg-green-100 text-green-800' :
+                      !promo.isActive ? 'bg-red-100 text-red-800' :
+                      'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {promo.isActive && !promo.isExpired ? 'Active' :
+                       !promo.isActive ? 'Inactive' : 'Expired'}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <div className="flex space-x-2">
+                      <button onClick={() => handleEditClick(promo)} className="text-blue-400 hover:text-blue-300">
+                        <Edit size={16} />
+                      </button>
+                      <button onClick={() => deletePromoCode(promo._id)} className="text-red-400 hover:text-red-300">
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default AdminDashboard;

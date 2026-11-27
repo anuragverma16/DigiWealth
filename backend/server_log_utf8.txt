@@ -1,0 +1,37 @@
+﻿
+> digicore_backend@1.0.0 start
+> node src/server.js
+
+[dotenv@17.2.3] injecting env (16) from .env -- tip: ΓÜÖ∩╕Å  specify custom .env file path with { path: '/custom/path/.env' }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ≡ƒæÑ sync secrets across teammates & machines: https://dotenvx.com/ops
+npm : (node:16124) 
+[MONGOOSE] Warning: 
+Duplicate schema index on 
+{"code":1} found. This is 
+often due to declaring an 
+index using both "index: 
+true" and 
+"schema.index()". Please 
+remove the duplicate index 
+definition.
+At line:1 char:1
++ npm start > 
+server_log.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~
+    + CategoryInfo         
+     : NotSpecified: ((no  
+  de:16124) [M...dex def   
+ inition.:String) [], R    
+emoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+(Use `node 
+--trace-warnings ...` to 
+show where the warning was 
+created)
+≡ƒÜÇ DigiCore API server running on port 4000
+≡ƒôì Health check: https://latest.digicorewealthbuilders.com/health
+Γ£à Connected to MongoDB
+Received SIGINT. Closing MongoDB connection...

@@ -1,0 +1,15 @@
+E:\Digicore\Digicore\Digicore_backend\seed_blogs.js:1
+import mongoose from 'mongoose';
+^^^^^^
+
+SyntaxError: Cannot use import statement outside a module
+    at wrapSafe (node:internal/modules/cjs/loader:1281:20)
+    at Module._compile (node:internal/modules/cjs/loader:1321:27)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1416:10)
+    at Module.load (node:internal/modules/cjs/loader:1208:32)
+    at Module._load (node:internal/modules/cjs/loader:1024:12)
+    at cjsLoader (node:internal/modules/esm/translators:348:17)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:297:7)
+    at ModuleJob.run (node:internal/modules/esm/module_job:222:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:316:24)
+    at async importModuleDynamicallyWrapper (node:internal/vm/module:432:15)

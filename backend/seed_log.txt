@@ -1,0 +1,12 @@
+Seeding started at 2026-03-16T13:07:23.707Z
+Attempting to connect to MongoDB...
+Connected to MongoDB successfully
+Blog already exists: Understanding Candlestick Patterns: A Complete Guide for Traders
+Blog already exists: The Psychology Behind Successful Trading: Mastering Your Mind
+Blog already exists: Options Trading Strategies: Calls, Puts, and Spreads Explained
+Blog already exists: Risk Management 101: Protecting Your Trading Capital
+Blog already exists: Market Analysis: Current Trends and Future Outlook
+Blog already exists: Support and Resistance: The Foundation of Technical Analysis
+Blog already exists: Building a Winning Trading Plan: Step-by-Step Guide
+Seeding completed successfully
+MongoDB connection closed

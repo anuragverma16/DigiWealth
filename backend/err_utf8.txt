@@ -1,0 +1,37 @@
+﻿node : file:///E:/Digicore/
+Digicore/Digicore_backend/s
+eed_blogs.mjs:238
+At line:1 char:1
++ node seed_blogs.mjs > 
+out.txt 2> err.txt
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (fil  
+  e:///E:/Digi...d_blogs   
+ .mjs:238:String) [], R    
+emoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+        
+console.log(\`Seeded blog: 
+\${blogData.title}\`);
+                    ^
+
+SyntaxError: Invalid or 
+unexpected token
+    at ModuleLoader.moduleS
+trategy (node:internal/modu
+les/esm/translators:169:18)
+    at callTranslator (node
+:internal/modules/esm/loade
+r:272:14)
+    at ModuleLoader.moduleP
+rovider (node:internal/modu
+les/esm/loader:278:30)
+    at async link (node:int
+ernal/modules/esm/module_jo
+b:78:21)
+
+Node.js v20.15.1
