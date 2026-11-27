@@ -33,7 +33,7 @@ function Home() {
       image:
         'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=150',
       rating: 5,
-      text: 'DigiCore transformed my trading career. The strategies taught here are practical and profitable. I went from a complete beginner to consistently profitable in just 6 months.',
+      text: 'Digi Wealth transformed my trading career. The strategies taught here are practical and profitable. I went from a complete beginner to consistently profitable in just 6 months.',
     },
     {
       name: 'Priya Sharma',
@@ -49,7 +49,7 @@ function Home() {
       image:
         'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=150',
       rating: 5,
-      text: 'I have tried multiple courses, but DigiCore stands out. The instructors genuinely care about your success and the community is incredibly supportive.',
+      text: 'I have tried multiple courses, but Digi Wealth stands out. The instructors genuinely care about your success and the community is incredibly supportive.',
     },
   ];
 
@@ -79,7 +79,7 @@ function Home() {
                 Master the Stock Market
               </span>
               <br />
-              <span className="text-white">with DigiCore</span>
+              <span className="text-white">with Digi Wealth</span>
             </h1>
 
             <p className="text-xl text-emerald-100/80 mb-8 max-w-2xl mx-auto">
@@ -318,7 +318,7 @@ function Features({ features }) {
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
             <span className="bg-gradient-to-r from-emerald-300 to-lime-300 bg-clip-text text-transparent">
-              Why Choose DigiCore?
+              Why Choose Digi Wealth?
             </span>
           </h2>
           <p className="text-emerald-200/80 text-lg">We provide everything you need to become a successful trader</p>
@@ -548,7 +548,7 @@ function FinalCTA() {
           <h2 className="text-4xl md:text-5xl font-bold mb-6">Ready to Start Your Trading Journey?</h2>
 
           <p className="text-xl text-emerald-100/80 mb-8">
-            Join thousands of successful traders who transformed their financial future with DigiCore
+            Join thousands of successful traders who transformed their financial future with Digi Wealth
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

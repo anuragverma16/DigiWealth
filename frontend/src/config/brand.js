@@ -18,6 +18,6 @@ export const BRAND = {
   telegramGroup: 'https://t.me/DigiWealthResearch',
   office: 'Unit 716, ILD Trade Centre, Sector 47, Gurugram 122018',
   // Approved logos in /public (URL-encoded because the file names contain spaces)
-  navLogo: '/nav-logo.png',
-  footerLogo: '/footer-logo.png',
+  navLogo: '/footer logo.png',
+  footerLogo: '/footer logo.png',
 };

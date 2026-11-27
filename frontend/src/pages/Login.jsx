@@ -37,7 +37,11 @@ function Login() {
         // AuthContext has updated, now navigate
         navigate(from, { replace: true });
       } else {
-        setError(result.message || 'Login failed');
+        setError(
+          result.message === 'Invalid credentials'
+            ? 'User not registered'
+            : result.message || 'Login failed'
+        );
       }
     } catch (error) {
       setError('Network error. Please try again.');
@@ -93,7 +97,7 @@ function Login() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 pl-12 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                  placeholder="john@example.com"
+                  placeholder="rahul@example.com"
                 />
                 <Mail
                   className="absolute left-4 top-1/2 transform -translate-y-1/2 text-emerald-300"

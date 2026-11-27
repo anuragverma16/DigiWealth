@@ -18,7 +18,6 @@ function Checkout() {
   const selectedPlanId = isSoftware ? (planId || softwarePlan?.planId || id) : null;
 
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isComplete, setIsComplete] = useState(false);
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(!isSoftware); // Only load if not software (or if software plan missing)
   const [error, setError] = useState('');
@@ -28,7 +27,7 @@ function Checkout() {
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
     email: user?.email || '',
-    phone: user?.phone || '',
+    phone: user?.phone ? user.phone.replace(/\D/g, '').slice(-10) : '',
     billingAddress: '',
     city: '',
     state: '',
@@ -133,9 +132,13 @@ function Checkout() {
   const total = isSoftware ? discountedPrice + softwareTax : discountedPrice;
 
   const handleChange = (e) => {
+    const value = e.target.name === 'phone'
+      ? e.target.value.replace(/\D/g, '').slice(0, 10)
+      : e.target.value;
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]: value,
     });
   };
 
@@ -199,6 +202,11 @@ function Checkout() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!/^\d{10}$/.test(formData.phone)) {
+      setError('Please enter a valid 10-digit phone number');
+      return;
+    }
 
     // Extra fields required by the course type
     const extraFields = {};
@@ -298,7 +306,6 @@ function Checkout() {
 
             if (verifyData.success) {
               setIsProcessing(false);
-              setIsComplete(true);
 
               const purchaseDetails = {
                 title: title,
@@ -307,15 +314,10 @@ function Checkout() {
                 amount: total
               };
 
-              if (isSoftware) {
-                navigate('/software/activate', {
-                  state: { purchaseDetails, type: 'software' }
-                });
-              } else {
-                navigate('/thank-you', {
-                  state: { purchaseDetails, type: 'course' }
-                });
-              }
+              navigate('/payment-success', {
+                replace: true,
+                state: { purchaseDetails, type: isSoftware ? 'software' : 'course' }
+              });
 
             } else {
               throw new Error(verifyData.message || 'Payment verification failed');
@@ -431,7 +433,7 @@ function Checkout() {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                      placeholder="John"
+                      placeholder="Rahul"
                     />
                   </div>
 
@@ -446,7 +448,7 @@ function Checkout() {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                      placeholder="Doe"
+                      placeholder="Sharma"
                     />
                   </div>
                 </div>
@@ -463,7 +465,7 @@ function Checkout() {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                      placeholder="john@example.com"
+                      placeholder="rahul@example.com"
                     />
                   </div>
 
@@ -473,12 +475,17 @@ function Checkout() {
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
                       required
+                      minLength={10}
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      title="Enter a 10-digit phone number"
                       className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                      placeholder="+1 (555) 000-0000"
+                      placeholder="9876543210"
                     />
                   </div>
                 </div>

@@ -25,11 +25,15 @@ function Footer() {
 
           {/* LOGO + SOCIAL LINKS */}
           <div>
-            <img
-              src={BRAND.navLogo}
-              alt={`${BRAND.name} logo`}
-              className="mb-4 h-24 w-auto object-contain bg-white p-2 rounded-lg"
-            />
+           <Link to="/" className="flex items-center space-x-3 group">
+          
+              <img
+                src={BRAND.footerLogo}
+                alt={`${BRAND.name} logo`}
+                height="46"
+                className="h-36 w-auto object-contain"
+              />
+          </Link>
 
             <p className="text-emerald-100/70 text-sm mb-4 leading-relaxed">
               Online education and trading software from Digi Wealth. Learn at your own pace.

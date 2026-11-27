@@ -35,6 +35,7 @@ const SoftwareDetails = lazy(() => import('./pages/SoftwareDetails'));
 const Activation = lazy(() => import('./pages/Activation'));
 const MyCourses = lazy(() => import('./pages/MyCourses'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
+const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
 
 // ScrollToTop component
 function ScrollToTop() {
@@ -88,6 +89,7 @@ function AppLayout() {
             <Route path="/admin/*" element={<AdminDashboard />} />
 
             <Route path="/thank-you" element={<ThankYou />} />
+            <Route path="/payment-success" element={<PaymentSuccess />} />
 
             {/* NEW POLICY PAGES */}
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />

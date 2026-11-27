@@ -1,20 +1,28 @@
-import { useState, useRef } from 'react';
-import { Mail, Phone, MapPin, MessageCircle, Send, Clock, CheckCircle } from 'lucide-react';
-import { submitLead, buildWhatsAppLeadUrl } from '../services/leadsApi';
-import { BRAND } from '../config/brand';
-import SocialLinks from '../components/SocialLinks';
+import { useState, useRef } from "react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  MessageCircle,
+  Send,
+  Clock,
+  CheckCircle,
+} from "lucide-react";
+import { submitLead, buildWhatsAppLeadUrl } from "../services/leadsApi";
+import { BRAND } from "../config/brand";
+import SocialLinks from "../components/SocialLinks";
 
 function Contact() {
   const [consent, setConsent] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: '',
+    name: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formError, setFormError] = useState('');
+  const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [waLeadPreview, setWaLeadPreview] = useState(null);
   const submitLockRef = useRef(false);
@@ -24,40 +32,40 @@ function Contact() {
       ...formData,
       [e.target.name]: e.target.value,
     });
-    if (formError) setFormError('');
+    if (formError) setFormError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormError('');
+    setFormError("");
     if (submitLockRef.current || submitting) return;
 
-    const name = formData.name?.trim() || '';
-    const email = formData.email?.trim() || '';
-    const phone = (formData.phone || '').replace(/\s+/g, '');
+    const name = formData.name?.trim() || "";
+    const email = formData.email?.trim() || "";
+    const phone = (formData.phone || "").replace(/\s+/g, "");
 
     if (name.length < 2) {
-      setFormError('Please enter your full name.');
+      setFormError("Please enter your full name.");
       return;
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setFormError('Please enter a valid email address.');
+      setFormError("Please enter a valid email address.");
       return;
     }
     if (!phone || phone.length < 10) {
-      setFormError('Please enter a valid phone number (at least 10 digits).');
+      setFormError("Please enter a valid phone number (at least 10 digits).");
       return;
     }
     if (!formData.subject) {
-      setFormError('Please select a subject.');
+      setFormError("Please select a subject.");
       return;
     }
     if (!consent) {
-      setFormError('Please tick the consent box so we can reply to you.');
+      setFormError("Please tick the consent box so we can reply to you.");
       return;
     }
     if (!formData.message?.trim()) {
-      setFormError('Please enter your message.');
+      setFormError("Please enter your message.");
       return;
     }
 
@@ -67,28 +75,28 @@ function Contact() {
       const messageBody = [
         `Subject: ${formData.subject}`,
         formData.message.trim(),
-      ].join('\n\n');
+      ].join("\n\n");
       await submitLead({
         name,
         phone,
         email,
-        source: 'contact',
-        interest: '',
+        source: "contact",
+        interest: "",
         message: messageBody,
-        city: '',
+        city: "",
         consent: true,
       });
       setWaLeadPreview({ name, interest: formData.subject });
       setIsSubmitted(true);
       setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: '',
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
       });
     } catch (err) {
-      setFormError(err?.message || 'Something went wrong. Please try again.');
+      setFormError(err?.message || "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
       submitLockRef.current = false;
@@ -99,33 +107,31 @@ function Contact() {
   const contactInfo = [
     {
       icon: Mail,
-      title: 'Email Us',
-      detail: 'info@digiwealthhq.com',
-      subDetail: 'We reply within 24 hours',
+      title: "Email Us",
+      detail: "info@digiwealthhq.com",
+      subDetail: "We reply within 24 hours",
     },
     {
       icon: Phone,
-      title: 'Call Us',
-      detail: '+91 92899 85183',
-      subDetail: 'Mon–Sat, 10 AM - 6 PM IST',
+      title: "Call Us",
+      detail: "+91 92899 85183",
+      subDetail: "Mon–Sat, 10 AM - 6 PM IST",
     },
     {
       icon: MapPin,
-      title: 'Visit Us',
-      detail: 'Digi Wealth Private Limited',
+      title: "Visit Us",
+      detail: "Digi Wealth Private Limited",
       subDetail: BRAND.office,
     },
   ];
 
   return (
     <div className="min-h-screen pt-24 pb-20 bg-gradient-to-b from-[#001E1A] via-[#003129] to-[#000F0D]">
-
       {/* HEADER SECTION */}
       <section className="relative py-20 px-4 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/10 via-transparent to-lime-300/10" />
         <div className="container mx-auto relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-
             <h1 className="text-5xl md:text-6xl font-bold mb-6">
               <span className="bg-gradient-to-r from-emerald-400 to-lime-300 bg-clip-text text-transparent">
                 Contact Us
@@ -133,7 +139,8 @@ function Contact() {
             </h1>
 
             <p className="text-xl text-emerald-100/80">
-              Have questions? We'd love to hear from you. Send us a message and we’ll get back shortly.
+              Have questions? We'd love to hear from you. Send us a message and
+              we’ll get back shortly.
             </p>
           </div>
         </div>
@@ -142,7 +149,6 @@ function Contact() {
       {/* MAIN SECTION */}
       <section className="px-4 pb-20">
         <div className="container mx-auto max-w-6xl">
-
           {/* CONTACT INFO CARDS */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
             {contactInfo.map((info, index) => {
@@ -157,22 +163,24 @@ function Contact() {
                     <Icon size={28} className="text-emerald-950" />
                   </div>
 
-                  <h3 className="text-lg font-semibold mb-2 text-white">{info.title}</h3>
-                  {info.title === 'Email Us' ? (
+                  <h3 className="text-lg font-semibold mb-2 text-white">
+                    {info.title}
+                  </h3>
+                  {info.title === "Email Us" ? (
                     <a
                       href="mailto:info@digiwealthhq.com"
                       className="text-lime-300 font-medium mb-1 hover:text-lime-200 transition-colors block break-all"
                     >
                       {info.detail}
                     </a>
-                  ) : info.title === 'Call Us' ? (
+                  ) : info.title === "Call Us" ? (
                     <a
                       href="tel:+919289985183"
                       className="text-lime-300 font-medium mb-1 hover:text-lime-200 transition-colors block"
                     >
                       {info.detail}
                     </a>
-                  ) : info.title === 'Visit Us' ? (
+                  ) : info.title === "Visit Us" ? (
                     <a
                       href="https://maps.google.com/?q=Unit+716,+ILD+Trade+Centre,+Sector+47,+Gurugram+122018"
                       target="_blank"
@@ -182,26 +190,33 @@ function Contact() {
                       {info.detail}
                     </a>
                   ) : (
-                    <p className="text-lime-300 font-medium mb-1">{info.detail}</p>
+                    <p className="text-lime-300 font-medium mb-1">
+                      {info.detail}
+                    </p>
                   )}
-                  <p className="text-emerald-200/80 text-sm">{info.subDetail}</p>
+                  <p className="text-emerald-200/80 text-sm">
+                    {info.subDetail}
+                  </p>
                 </div>
               );
             })}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
             {/* CONTACT FORM */}
             <div className="bg-gradient-to-br from-emerald-950 to-slate-950 border border-emerald-700/60 rounded-2xl p-8 shadow-xl shadow-black/40">
-              <h2 className="text-3xl font-bold mb-6 text-white">Send Us a Message</h2>
+              <h2 className="text-3xl font-bold mb-6 text-white">
+                Send Us a Message
+              </h2>
 
               {isSubmitted ? (
                 <div className="flex flex-col items-center justify-center py-12">
                   <div className="w-20 h-20 bg-lime-300/20 rounded-full flex items-center justify-center mb-4">
                     <CheckCircle className="text-lime-300" size={40} />
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-2">Message Sent!</h3>
+                  <h3 className="text-2xl font-bold text-white mb-2">
+                    Message Sent!
+                  </h3>
                   <p className="text-emerald-200/80 text-center mb-4">
                     Thank you! We'll get back to you within 24 hours.
                   </p>
@@ -228,7 +243,6 @@ function Contact() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-
                   {/* Name */}
                   <div>
                     <label className="block text-sm font-medium text-emerald-200 mb-2">
@@ -279,23 +293,87 @@ function Contact() {
 
                   {/* Subject */}
                   <div>
-                    <label className="block text-sm font-medium text-emerald-200 mb-2">
+                    <label
+                      htmlFor="subject"
+                      className="block text-sm font-medium text-emerald-200 mb-2"
+                    >
                       Subject *
                     </label>
-                    <select
-                      name="subject"
-                      required
-                      value={formData.subject}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300"
-                    >
-                      <option value="">Select a subject</option>
-                      <option value="course-inquiry">Course Inquiry</option>
-                      <option value="technical-support">Technical Support</option>
-                      <option value="partnership">Partnership Opportunity</option>
-                      <option value="feedback">Feedback</option>
-                      <option value="other">Other</option>
-                    </select>
+
+                    <div className="relative">
+                      <select
+                        id="subject"
+                        name="subject"
+                        required
+                        value={formData.subject}
+                        onChange={handleChange}
+                        className="w-full appearance-none px-4 py-3 pr-10
+                 bg-emerald-950 border border-emerald-700
+                 rounded-lg text-emerald-100 cursor-pointer
+                 outline-none hover:border-emerald-500
+                 focus:border-lime-300 focus:ring-2
+                 focus:ring-lime-300/20 transition-all duration-200"
+                      >
+                        <option
+                          value=""
+                          hidden
+                          className="bg-emerald-950 text-emerald-200"
+                        >
+                          Select a Subject
+                        </option>
+
+                        <option
+                          value="course-inquiry"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Course Inquiry
+                        </option>
+
+                        <option
+                          value="technical-support"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Technical Support
+                        </option>
+
+                        <option
+                          value="partnership"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Partnership Opportunity
+                        </option>
+
+                        <option
+                          value="feedback"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Feedback
+                        </option>
+
+                        <option
+                          value="other"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Other
+                        </option>
+                      </select>
+
+                      {/* Custom dropdown arrow */}
+                      <svg
+                        className="absolute right-4 top-1/2 -translate-y-1/2
+                 w-5 h-5 text-lime-300 pointer-events-none"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="m6 9 6 6 6-6"
+                        />
+                      </svg>
+                    </div>
                   </div>
 
                   {/* Message */}
@@ -314,7 +392,10 @@ function Contact() {
                     />
                   </div>
 
-                  <label htmlFor="contact-consent" className="flex items-start gap-3 text-sm leading-relaxed text-emerald-100/80">
+                  <label
+                    htmlFor="contact-consent"
+                    className="flex items-start gap-3 text-sm leading-relaxed text-emerald-100/80"
+                  >
                     <input
                       id="contact-consent"
                       type="checkbox"
@@ -323,8 +404,15 @@ function Contact() {
                       className="mt-1 h-4 w-4 rounded border-emerald-700"
                     />
                     <span>
-                      I agree that Digi Wealth may reply to me by phone, WhatsApp or email, as described in the{' '}
-                      <a href="/privacy-policy" className="text-lime-300 underline">Privacy Policy</a>.
+                      I agree that Digi Wealth may reply to me by phone,
+                      WhatsApp or email, as described in the{" "}
+                      <a
+                        href="/privacy-policy"
+                        className="text-lime-300 underline"
+                      >
+                        Privacy Policy
+                      </a>
+                      .
                     </span>
                   </label>
 
@@ -340,8 +428,11 @@ function Contact() {
                     disabled={submitting}
                     className="group w-full px-8 py-4 bg-gradient-to-r from-emerald-400 to-lime-300 text-emerald-950 font-semibold rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-emerald-300/40 flex items-center justify-center space-x-2 disabled:opacity-60 disabled:hover:scale-100"
                   >
-                    <span>{submitting ? 'Sending…' : 'Send Message'}</span>
-                    <Send size={18} className="group-hover:translate-x-1 transition-transform" />
+                    <span>{submitting ? "Sending…" : "Send Message"}</span>
+                    <Send
+                      size={18}
+                      className="group-hover:translate-x-1 transition-transform"
+                    />
                   </button>
                 </form>
               )}
@@ -349,10 +440,11 @@ function Contact() {
 
             {/* RIGHT SIDEBAR */}
             <div className="space-y-6">
-
               {/* Quick Support */}
               <div className="bg-gradient-to-br from-emerald-950 to-slate-950 border border-emerald-700 rounded-2xl p-8 shadow-xl">
-                <h3 className="text-2xl font-bold mb-4 text-white">Quick Support</h3>
+                <h3 className="text-2xl font-bold mb-4 text-white">
+                  Quick Support
+                </h3>
                 <p className="text-emerald-100/80 mb-6">
                   Need immediate help? Contact us directly on WhatsApp.
                 </p>
@@ -370,14 +462,18 @@ function Contact() {
 
               {/* Follow Us */}
               <div className="mt-8 rounded-2xl border border-emerald-800/60 bg-emerald-950/30 p-6">
-                <h3 className="text-xl font-bold mb-4 text-white">Follow Digi Wealth</h3>
+                <h3 className="text-xl font-bold mb-4 text-white">
+                  Follow Digi Wealth
+                </h3>
                 <SocialLinks variant="card" />
               </div>
 
               {/* Business Hours */}
               <div className="bg-gradient-to-br from-emerald-950 to-slate-950 border border-emerald-700 rounded-2xl p-8 shadow-xl">
                 <Clock size={32} className="text-lime-300 mb-4" />
-                <h3 className="text-2xl font-bold mb-4 text-white">Business Hours</h3>
+                <h3 className="text-2xl font-bold mb-4 text-white">
+                  Business Hours
+                </h3>
 
                 <div className="space-y-3 text-emerald-100/80">
                   <div className="flex justify-between">
@@ -403,9 +499,12 @@ function Contact() {
 
               {/* Orientation Box */}
               <div className="bg-gradient-to-r from-emerald-400/20 to-lime-300/20 border border-emerald-500/40 rounded-2xl p-6 shadow-lg">
-                <h3 className="text-lg font-bold mb-2 text-white">Book a Free Orientation</h3>
+                <h3 className="text-lg font-bold mb-2 text-white">
+                  Book a Free Orientation
+                </h3>
                 <p className="text-emerald-100/80 text-sm mb-4">
-                  Request a free orientation to learn more about our courses and software.
+                  Request a free orientation to learn more about our courses and
+                  software.
                 </p>
 
                 <a
@@ -417,12 +516,10 @@ function Contact() {
                   Schedule Now
                 </a>
               </div>
-
             </div>
           </div>
         </div>
       </section>
-
     </div>
   );
 }

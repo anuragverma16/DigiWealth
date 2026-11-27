@@ -75,7 +75,7 @@ function About() {
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               <span className="bg-gradient-to-r from-emerald-300 to-lime-300 bg-clip-text text-transparent">
-                About DigiCore
+                About Digi Wealth
               </span>
             </h1>
             <p className="text-lg sm:text-xl text-emerald-100 leading-relaxed px-4 sm:px-0">
@@ -117,7 +117,7 @@ function About() {
                 <h2 className="text-3xl font-bold">Our Mission</h2>
               </div>
               <p className="text-emerald-100 leading-relaxed mb-6">
-                At DigiCore, our mission is to democratize financial education and empower individuals
+                At Digi Wealth, our mission is to democratize financial education and empower individuals
                 worldwide to master intelligent trading.
               </p>
               <p className="text-emerald-100 leading-relaxed">
@@ -245,7 +245,7 @@ function About() {
                 <Globe className="mx-auto mb-4 text-emerald-400" size={40} />
                 <h3 className="text-xl font-semibold mb-2">Global Recognition</h3>
                 <p className="text-emerald-200">
-                  Our programs are recognized across 50+ countries, making DigiCore one of the world’s
+                  Our programs are recognized across 50+ countries, making Digi Wealth one of the world’s
                   most respected trading academies.
                 </p>
               </div>

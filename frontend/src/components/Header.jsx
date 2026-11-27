@@ -50,18 +50,13 @@ function Header() {
         <div className="flex items-center justify-between h-20">
 
           {/* LOGO */}
-          <Link to="/" className="flex items-center space-x-3 group">
-            <span className="flex items-center justify-center rounded-lg bg-white px-1.5 py-1 shadow-md shadow-black/30 ring-1 ring-emerald-900/10">
-              <img
-                src={BRAND.navLogo}
-                alt={`${BRAND.name} logo`}
-                height="36"
-                className="h-9 w-auto object-contain"
-              />
-            </span>
-            <span className="text-lg md:text-xl font-semibold bg-gradient-to-r from-emerald-300 via-lime-300 to-emerald-400 bg-clip-text text-transparent">
-              {BRAND.name}
-            </span>
+          <Link to="/" className="flex items-center group">
+            <img
+              src={BRAND.footerLogo}
+              alt={`${BRAND.name} logo`}
+              height="56"
+              className="h-28 w-auto object-contain"
+            />
           </Link>
 
           {/* DESKTOP NAV */}

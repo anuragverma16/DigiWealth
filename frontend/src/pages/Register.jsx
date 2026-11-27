@@ -172,7 +172,7 @@ function Register() {
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 pl-12 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                    placeholder="John"
+                    placeholder="Rahul"
                   />
                   <User
                     className="absolute left-4 top-1/2 transform -translate-y-1/2 text-emerald-300"
@@ -192,7 +192,7 @@ function Register() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                  placeholder="Doe"
+                  placeholder="Sharma"
                 />
               </div>
             </div>
@@ -210,7 +210,7 @@ function Register() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 pl-12 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none transition-colors"
-                  placeholder="john@example.com"
+                  placeholder="rahul@example.com"
                 />
                 <Mail
                   className="absolute left-4 top-1/2 transform -translate-y-1/2 text-emerald-300"
