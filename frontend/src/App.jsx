@@ -34,6 +34,7 @@ const Software = lazy(() => import('./pages/Software'));
 const SoftwareDetails = lazy(() => import('./pages/SoftwareDetails'));
 const Activation = lazy(() => import('./pages/Activation'));
 const MyCourses = lazy(() => import('./pages/MyCourses'));
+const Profile = lazy(() => import('./pages/Profile'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
 const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
 
@@ -77,6 +78,7 @@ function AppLayout() {
             <Route path="/checkout/software/:softwareId/:planId" element={<Checkout />} />
 
             {/* USER ROUTES */}
+            <Route path="/profile" element={<Profile />} />
             <Route path="/my-courses" element={<MyCourses />} />
 
             {/* AUTHENTICATION ROUTES */}

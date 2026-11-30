@@ -15,11 +15,13 @@ const router = express.Router();
 
 // Public routes
 router.get('/plans', getPlans);
-router.get('/:id', getSoftwareById);
 
 // Protected routes (User)
 router.get('/status', protect, getSoftwareStatus);
 router.post('/activate', protect, submitActivation);
+
+// Keep fixed paths above the parameter route so they aren't treated as IDs.
+router.get('/:id', getSoftwareById);
 
 // Admin routes
 router.get('/', protect, authorize('admin'), getSoftwares);

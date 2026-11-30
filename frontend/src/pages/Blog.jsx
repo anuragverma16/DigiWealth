@@ -225,7 +225,7 @@ function Blog() {
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
-                    <span className="px-2 py-1 bg-emerald-600/20 border border-emerald-500/40 rounded-full text-lime-300 text-xs font-medium">
+                    <span className="px-2 py-1 bg-emerald-950/95 border border-lime-300/70 rounded-full text-lime-200 text-xs font-semibold shadow-lg backdrop-blur-sm">
                       {post.category}
                     </span>
                   </div>

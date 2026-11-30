@@ -109,9 +109,9 @@ function ChatbotWidget() {
     }
 
     if (step === 'phone') {
-      const p = trimmed.replace(/\s+/g, '');
-      if (p.length < 10) {
-        pushBot('Please enter a valid phone number (at least 10 digits).');
+      const p = trimmed;
+      if (!/^\d{10}$/.test(p)) {
+        pushBot('Please enter a valid 10-digit phone number.');
         return;
       }
       pushUser(trimmed);
@@ -300,12 +300,20 @@ function ChatbotWidget() {
               <div className="flex gap-2">
                 <input
                   ref={inputRef}
-                  type="text"
+                  type={step === 'phone' ? 'tel' : 'text'}
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) =>
+                    setInput(
+                      step === 'phone'
+                        ? e.target.value.replace(/\D/g, '').slice(0, 10)
+                        : e.target.value
+                    )
+                  }
+                  inputMode={step === 'phone' ? 'numeric' : undefined}
+                  maxLength={step === 'phone' ? 10 : undefined}
                   placeholder={
                     step === 'phone'
-                      ? 'Phone number'
+                      ? '10-digit phone number'
                       : step === 'city'
                         ? 'Your city'
                         : 'Type your name...'

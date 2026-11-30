@@ -39,12 +39,20 @@ function Login() {
       } else {
         setError(
           result.message === 'Invalid credentials'
-            ? 'User not registered'
+            ? 'Email or password is incorrect.'
             : result.message || 'Login failed'
         );
       }
     } catch (error) {
-      setError('Network error. Please try again.');
+      if (error.status === 401) {
+        setError('Email or password is incorrect.');
+      } else if (error.status === 429) {
+        setError('Too many requests. Please wait a few minutes before trying again.');
+      } else if (error.network || error.timeout) {
+        setError('Cannot reach the server. Check your connection and try again.');
+      } else {
+        setError(error.message || 'Login failed. Please try again.');
+      }
       console.error('Login error:', error);
     } finally {
       setIsLoading(false);

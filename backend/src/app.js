@@ -36,17 +36,18 @@ app.use(limiter);
 app.set('trust proxy', 1);
 
 // CORS: allow the live frontend plus local dev.
-// FRONTEND_URL can hold a comma-separated list to override these defaults.
+// FRONTEND_URL can hold a comma-separated list of additional origins.
 const DEFAULT_ORIGINS = [
   'https://digiwealthhq.com',
   'https://www.digiwealthhq.com',
   'https://latest.digicorewealthbuilders.com',
   'http://localhost:5173',
 ];
-const allowedOrigins = (process.env.FRONTEND_URL || DEFAULT_ORIGINS.join(','))
+const configuredOrigins = (process.env.FRONTEND_URL || '')
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+const allowedOrigins = [...new Set([...DEFAULT_ORIGINS, ...configuredOrigins])];
 
 app.use(cors({
   origin(origin, callback) {

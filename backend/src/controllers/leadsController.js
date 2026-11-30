@@ -44,7 +44,7 @@ const createPublicLead = async (req, res) => {
     }
 
     if (source === 'chatbot') {
-      const allowed = ['Courses', 'Investment', 'Business Consultation'];
+      const allowed = ['Courses', 'Software', 'Investment', 'Business Consultation'];
       if (!interest || !allowed.includes(interest)) {
         return res.status(400).json({
           success: false,

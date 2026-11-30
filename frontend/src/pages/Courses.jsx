@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import {
   Clock,
-  Users,
   Star,
   BookOpen,
   TrendingUp,
@@ -163,10 +162,6 @@ function Courses() {
                       </div>
                     )}
 
-                    <div className="flex items-center space-x-1">
-                      <Users size={16} />
-                      <span>{course.totalStudents ? course.totalStudents.toLocaleString() : 'N/A'}</span>
-                    </div>
                   </div>
 
                   {/* FEATURES */}

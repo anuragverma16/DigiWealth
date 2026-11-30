@@ -1,48 +1,52 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Clock, Download, PlayCircle, Loader, AlertTriangle, CheckCircle, ExternalLink, Calendar } from 'lucide-react';
+import { Clock, Download, PlayCircle, Loader, CheckCircle, ExternalLink, Calendar } from 'lucide-react';
+import { api } from '../lib/api';
 
 function MyCourses() {
     const { user } = useAuth();
     const [orders, setOrders] = useState([]);
     const [softwareStatus, setSoftwareStatus] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [ordersError, setOrdersError] = useState(false);
+    const [softwareError, setSoftwareError] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
-            try {
-                const token = localStorage.getItem('token');
-                const headers = {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                };
+            const results = await Promise.allSettled([
+                api.get('/api/payments/orders', { auth: true, timeoutMs: 12000, retries: 0 }),
+                api.get('/api/software/status', { auth: true, timeoutMs: 12000, retries: 0 }),
+            ]);
 
-                // Fetch Orders (Purchased Courses)
-                const ordersRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/payments/orders`, { headers });
-                const ordersData = await ordersRes.json();
+            const [ordersResult, softwareResult] = results;
 
-                if (ordersData.success) {
-                    // Filter only course orders for the course list
-                    const courseOrders = ordersData.data.filter(o => o.orderType === 'course' || !o.orderType);
-                    setOrders(courseOrders);
-                }
-
-                // Fetch Software Status
-                const softwareRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/software/status`, { headers });
-                const softwareData = await softwareRes.json();
-
-                if (softwareData.success) {
-                    setSoftwareStatus(softwareData.data);
-                }
-
-            } catch (err) {
-                console.error('Error fetching dashboard data:', err);
-                setError('Failed to load dashboard data');
-            } finally {
-                setLoading(false);
+            if (ordersResult.status === 'fulfilled' && ordersResult.value.success) {
+                const courseOrders = ordersResult.value.data.filter(
+                    (order) => order.orderType === 'course' || !order.orderType
+                );
+                setOrders(courseOrders);
+                setOrdersError(false);
+            } else {
+                const reason = ordersResult.status === 'rejected'
+                    ? ordersResult.reason
+                    : new Error(ordersResult.value.message || 'Could not load your course orders.');
+                console.error('Error fetching course orders:', reason);
+                setOrdersError(true);
             }
+
+            if (softwareResult.status === 'fulfilled' && softwareResult.value.success) {
+                setSoftwareStatus(softwareResult.value.data);
+                setSoftwareError(false);
+            } else {
+                const reason = softwareResult.status === 'rejected'
+                    ? softwareResult.reason
+                    : new Error(softwareResult.value.message || 'Could not load software status.');
+                console.error('Error fetching software status:', reason);
+                setSoftwareError(true);
+            }
+
+            setLoading(false);
         };
 
         fetchData();
@@ -74,7 +78,11 @@ function MyCourses() {
                         <span className="bg-gradient-to-r from-emerald-300 to-lime-300 bg-clip-text text-transparent">TDP Software Access</span>
                     </h2>
 
-                    {!softwareStatus ? (
+                    {softwareError ? (
+                        <div role="alert" className="rounded-xl border border-yellow-700/40 bg-yellow-900/20 p-6 text-center text-sm text-yellow-200">
+                            Software access status is temporarily unavailable. Please try again later.
+                        </div>
+                    ) : !softwareStatus ? (
                         <div className="bg-gradient-to-br from-emerald-950 to-slate-950 border border-emerald-800/60 rounded-xl p-8 text-center">
                             <p className="text-emerald-100/70 mb-6">You don't have an active software subscription.</p>
                             <Link to="/software" className="inline-block px-6 py-3 bg-gradient-to-r from-emerald-500 to-lime-300 text-emerald-950 rounded-lg font-semibold hover:scale-105 transition-transform">
@@ -154,7 +162,11 @@ function MyCourses() {
                 <div>
                     <h2 className="text-2xl font-bold mb-6">My Courses</h2>
 
-                    {orders.length === 0 ? (
+                    {ordersError ? (
+                        <div role="alert" className="rounded-xl border border-yellow-700/40 bg-yellow-900/20 p-6 text-center text-sm text-yellow-200">
+                            Your course purchases couldn’t be loaded. Please try again later.
+                        </div>
+                    ) : orders.length === 0 ? (
                         <div className="text-center py-12 bg-emerald-900/20 border border-emerald-800/40 rounded-xl">
                             <p className="text-emerald-200/60 mb-4">You haven't enrolled in any courses yet.</p>
                             <Link to="/courses" className="text-lime-300 hover:underline">Browse Courses</Link>

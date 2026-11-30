@@ -49,15 +49,11 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ email, password })
-    });
-
-    const data = await response.json();
+    const data = await api.post(
+      '/api/auth/login',
+      { email, password },
+      { auth: false }
+    );
 
     if (data.success) {
       localStorage.setItem('token', data.token);
@@ -117,7 +113,7 @@ export const AuthProvider = ({ children }) => {
     const data = await response.json();
 
     if (data.success) {
-      setUser(data.data.user);
+      setUser((currentUser) => ({ ...currentUser, ...data.data.user }));
       return { success: true };
     } else {
       return { success: false, message: data.message };

@@ -97,7 +97,7 @@ function Header() {
                 {isProfileMenuOpen && (
                   <div className="absolute right-0 mt-2 w-48 bg-slate-950 border border-emerald-700/60 rounded-lg shadow-xl shadow-black/50 py-2 z-50">
                     <Link
-                      to="/my-courses"
+                      to="/profile"
                       className="flex items-center space-x-3 px-4 py-3 text-sm text-emerald-100 hover:bg-emerald-900/60 transition-colors"
                       onClick={() => setIsProfileMenuOpen(false)}
                     >
@@ -193,7 +193,7 @@ function Header() {
                 </div>
 
                 <Link
-                  to="/my-courses"
+                  to="/profile"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block px-6 py-3 bg-emerald-900/60 border border-emerald-600 rounded-lg font-medium text-center text-emerald-100 transition-all duration-300 hover:border-lime-300 hover:bg-emerald-900"
                 >
