@@ -28,9 +28,13 @@ function Contact() {
   const submitLockRef = useRef(false);
 
   const handleChange = (e) => {
+    const value =
+      e.target.name === "phone"
+        ? e.target.value.replace(/\D/g, "").slice(0, 10)
+        : e.target.value;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]: value,
     });
     if (formError) setFormError("");
   };
@@ -42,7 +46,7 @@ function Contact() {
 
     const name = formData.name?.trim() || "";
     const email = formData.email?.trim() || "";
-    const phone = (formData.phone || "").replace(/\s+/g, "");
+    const phone = formData.phone || "";
 
     if (name.length < 2) {
       setFormError("Please enter your full name.");
@@ -52,8 +56,8 @@ function Contact() {
       setFormError("Please enter a valid email address.");
       return;
     }
-    if (!phone || phone.length < 10) {
-      setFormError("Please enter a valid phone number (at least 10 digits).");
+    if (!/^\d{10}$/.test(phone)) {
+      setFormError("Please enter a valid 10-digit phone number.");
       return;
     }
     if (!formData.subject) {
@@ -285,7 +289,9 @@ function Contact() {
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
-                        placeholder="+91 98765 43210"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="9876543210"
                         className="w-full px-4 py-3 bg-emerald-900/40 border border-emerald-700 rounded-lg text-white focus:border-lime-300 focus:outline-none"
                       />
                     </div>
@@ -323,35 +329,49 @@ function Contact() {
                         </option>
 
                         <option
-                          value="course-inquiry"
+                          value="Course Inquiry"
                           className="bg-emerald-950 text-white"
                         >
                           Course Inquiry
                         </option>
-
                         <option
-                          value="technical-support"
+                          value="Trading Tools / Indicators"
                           className="bg-emerald-950 text-white"
                         >
-                          Technical Support
+                          Trading Tools / Indicators
                         </option>
-
                         <option
-                          value="partnership"
+                          value="Algo Trading Setup"
                           className="bg-emerald-950 text-white"
                         >
-                          Partnership Opportunity
+                          Algo Trading Setup
                         </option>
-
                         <option
-                          value="feedback"
+                          value="Book a Call / Appointment"
                           className="bg-emerald-950 text-white"
                         >
-                          Feedback
+                          Book a Call / Appointment
                         </option>
-
                         <option
-                          value="other"
+                          value="Customer Support"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Customer Support
+                        </option>
+                        <option
+                          value="Payment / Refund"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Payment / Refund
+                        </option>
+                        <option
+                          value="Complaint / Grievance"
+                          className="bg-emerald-950 text-white"
+                        >
+                          Complaint / Grievance
+                        </option>
+                        <option
+                          value="Other"
                           className="bg-emerald-950 text-white"
                         >
                           Other

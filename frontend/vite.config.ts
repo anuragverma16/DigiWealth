@@ -10,16 +10,16 @@ export default defineConfig(({ command }) => ({
   plugins: [react()],
   define: {
     // Local dev (`vite` / `npm run dev`): empty, so every API call uses the same origin
-    // and the Vite proxy below forwards /api to the local backend.
+    // and the Vite proxy below forwards /api to the live backend.
     // Production build: the live backend URL.
     'import.meta.env.VITE_BACKEND_URL': JSON.stringify(command === 'serve' ? '' : BACKEND_URL),
     'import.meta.env.VITE_WHATSAPP_NUMBER': JSON.stringify(WHATSAPP_NUMBER),
   },
   server: {
     proxy: {
-      // Local dev: forward /api/* to the local backend (must match PORT in backend/.env)
+      // Local dev: forward /api/* to the live backend.
       '/api': {
-        target: 'http://localhost:4000',
+        target: BACKEND_URL,
         changeOrigin: true,
       },
     },
